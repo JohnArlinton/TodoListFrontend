@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Todo State Flow</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        button { margin: 5px; padding: 10px; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; font-family: monospace; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>Debug Todo State Flow</h1>
+    
+    <div class="section">
+        <h2>1. Register User</h2>
+        <button onclick="registerUser()">Register Test User</button>
+        <div id="registerResult" class="log"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. Login User</h2>
+        <button onclick="loginUser()">Login Test User</button>
+        <div id="loginResult" class="log"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. Create Todo via API</h2>
+        <button onclick="createTodoAPI()">Create Todo via API</button>
+        <div id="createResult" class="log"></div>
+    </div>
+
+    <div class="section">
+        <h2>4. Check Angular App State</h2>
+        <button onclick="checkAngularState()">Check Angular State</button>
+        <div id="stateResult" class="log"></div>
+    </div>
+
+    <div class="section">
+        <h2>5. Trigger Angular Todo Creation</h2>
+        <button onclick="triggerAngularCreate()">Trigger Angular Create</button>
+        <div id="angularCreateResult" class="log"></div>
+    </div>
+
+    <div class="section">
+        <h2>6. Monitor Console Logs</h2>
+        <button onclick="openAngularApp()">Open Angular App</button>
+        <p>Open browser console to see NgRx logs</p>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let authToken = '';
+
+        async function registerUser() {
+            const result = document.getElementById('registerResult');
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'debug@test.com',
+                        password: 'Test123!',
+                        firstName: 'Debug',
+                        lastName: 'User'
+                    })
+                });
+                
+                const data = await response.json();
+                result.innerHTML = `<span class="${response.ok ? 'success' : 'error'}">
+                    Status: ${response.status}<br>
+                    Response: ${JSON.stringify(data, null, 2)}
+                </span>`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">Error: ${error.message}</span>`;
+            }
+        }
+
+        async function loginUser() {
+            const result = document.getElementById('loginResult');
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'debug@test.com',
+                        password: 'Test123!'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok && data.data && data.data.token) {
+                    authToken = data.data.token;
+                    localStorage.setItem('authToken', authToken);
+                }
+                
+                result.innerHTML = `<span class="${response.ok ? 'success' : 'error'}">
+                    Status: ${response.status}<br>
+                    Token: ${authToken ? 'Received' : 'Not received'}<br>
+                    Response: ${JSON.stringify(data, null, 2)}
+                </span>`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">Error: ${error.message}</span>`;
+            }
+        }
+
+        async function createTodoAPI() {
+            const result = document.getElementById('createResult');
+            if (!authToken) {
+                result.innerHTML = '<span class="error">Please login first</span>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/todos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        title: 'Debug Todo ' + new Date().toISOString(),
+                        description: 'Created via debug tool',
+                        priority: 1,
+                        dueDate: new Date(Date.now() + 86400000).toISOString()
+                    })
+                });
+                
+                const data = await response.json();
+                result.innerHTML = `<span class="${response.ok ? 'success' : 'error'}">
+                    Status: ${response.status}<br>
+                    Response: ${JSON.stringify(data, null, 2)}
+                </span>`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">Error: ${error.message}</span>`;
+            }
+        }
+
+        async function checkAngularState() {
+            const result = document.getElementById('stateResult');
+            try {
+                // Try to access Angular's window object
+                const angularWindow = window.open('http://localhost:4200', '_blank');
+                
+                setTimeout(() => {
+                    try {
+                        // Check if we can access the Angular app's state
+                        const ngState = angularWindow.ng;
+                        result.innerHTML = `<span class="info">
+                            Angular window opened. Check console for state.<br>
+                            NgRx DevTools available: ${!!angularWindow.__REDUX_DEVTOOLS_EXTENSION__ ? 'Yes' : 'No'}
+                        </span>`;
+                    } catch (e) {
+                        result.innerHTML = `<span class="error">Cannot access Angular state: ${e.message}</span>`;
+                    }
+                }, 2000);
+                
+            } catch (error) {
+                result.innerHTML = `<span class="error">Error: ${error.message}</span>`;
+            }
+        }
+
+        function triggerAngularCreate() {
+            const result = document.getElementById('angularCreateResult');
+            result.innerHTML = `<span class="info">
+                1. Open Angular app (http://localhost:4200)<br>
+                2. Open browser console<br>
+                3. Click "Add New Todo" button<br>
+                4. Fill form and submit<br>
+                5. Watch console logs for NgRx actions and state changes
+            </span>`;
+        }
+
+        function openAngularApp() {
+            window.open('http://localhost:4200', '_blank');
+        }
+    </script>
+</body>
+</html>

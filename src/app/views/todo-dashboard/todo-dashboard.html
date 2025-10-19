@@ -1,0 +1,86 @@
+<div class="container">
+  
+  <header class="header">
+    <div class="header-content">
+      <h1 style="font-size: 1.875rem; font-weight: 700; color: #1f2937;">My Todo List</h1>
+      <app-button
+        variant="secondary"
+        (clicked)="logout()"
+        [testId]="'logout'"
+      >
+        Logout
+      </app-button>
+    </div>
+  </header>
+
+  <main>
+      <div 
+        *ngIf="error as error"
+        class="error-message"
+      >
+        <app-error-message [message]="error"></app-error-message>
+      </div>
+
+      
+       <div class="todo-stats">
+         <app-todo-filter
+           [activeFilter]="currentFilter"
+           [totalCount]="totalTodosCount || 0"
+           [activeCount]="activeTodosCount || 0"
+           [completedCount]="completedTodosCount || 0"
+           (filterChange)="setFilter($event)"
+         ></app-todo-filter>
+       </div>
+
+    
+    <div class="add-todo-section">
+      <app-button
+        variant="success"
+        (clicked)="showAddTodoForm()"
+        [testId]="'add-todo'"
+      >
+        <span style="margin-right: 0.5rem;">+</span>
+        Add New Todo
+      </app-button>
+    </div>
+    
+    <app-todo-form
+      [visible]="showTodoForm"
+      [todo]="editingTodo"
+      [loading]="isLoading || false"
+      [errorMessage]="error || ''"
+      (save)="onSaveTodo($event)"
+      (cancel)="onCancelTodoForm()"
+    ></app-todo-form>
+
+    
+    <div *ngIf="isLoading && !showTodoForm" class="loading-container">
+      <app-loading-spinner></app-loading-spinner>
+      <p>Loading todos...</p>
+    </div>
+
+    
+    <div *ngIf="!isLoading && todos?.length === 0" class="empty-state">
+      <h3>No todos yet!</h3>
+      <p>Create your first todo to get started.</p>
+      <app-button 
+        variant="primary" 
+        (clicked)="showAddTodoForm()"
+        [testId]="'add-first-todo'"
+      >
+        Add Your First Todo
+      </app-button>
+    </div>
+
+    
+    <div *ngIf="!isLoading && todos && todos.length > 0" class="todo-list">
+      <app-todo-item
+        *ngFor="let todo of todos"
+        [todo]="todo"
+        (edit)="onEditTodo($event)"
+        (delete)="onDeleteTodo($event)"
+        (toggleComplete)="onToggleComplete($event)"
+      ></app-todo-item>
+    </div>
+  </main>
+</div>

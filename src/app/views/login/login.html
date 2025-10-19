@@ -1,0 +1,15 @@
+<app-auth-form
+  [config]="loginFormConfig"
+  [error$]="error$"
+  [isLoading$]="isLoading$"
+  (formSubmit)="onFormSubmit($event)">
+  
+  <p style="color: #6b7280; font-size: 0.875rem;">
+    Don't have an account? 
+    <a (click)="navigateToRegister()" 
+       style="color: #3b82f6; cursor: pointer; text-decoration: underline;"
+       data-testid="signup-link">
+      Sign up here
+    </a>
+  </p>
+</app-auth-form>
